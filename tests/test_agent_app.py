@@ -99,6 +99,28 @@ class AgentAppTests(unittest.TestCase):
         # Assert
         self.assertEqual(answer, "")
 
+    def test_claude_and_codex_show_a_notice_to_the_person(self):
+        for app in (AgentApp.CLAUDE, AgentApp.CODEX):
+            with self.subTest(app=app):
+                # Act
+                answer = app.answer_with("Setting up.")
+                # Assert
+                self.assertEqual(json.loads(answer), {"systemMessage": "Setting up."})
+
+    def test_an_app_that_cannot_show_a_notice_keeps_its_usual_answer(self):
+        for app in (AgentApp.ANTIGRAVITY, AgentApp.CURSOR):
+            with self.subTest(app=app):
+                # Act
+                answer = app.answer_with("Setting up.")
+                # Assert
+                self.assertEqual(answer, app.hook_answer)
+
+    def test_with_nothing_to_tell_claude_is_given_no_answer(self):
+        # Act
+        answer = AgentApp.CLAUDE.answer_with("")
+        # Assert
+        self.assertEqual(answer, "")
+
 
 if __name__ == "__main__":
     unittest.main()

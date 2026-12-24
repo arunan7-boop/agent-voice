@@ -1,10 +1,13 @@
 {
   "name": "agent-voice",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Speaks each reply aloud (prose, lists, tables and headings, not code) with the Kokoro-82M voice model, on Apple Silicon Macs.",
   "author": { "name": "Arun Manamohan (arunan7-boop) & Claude", "url": "https://github.com/arunan7-boop" },
   "homepage": "https://github.com/arunan7-boop/agent-voice",
   "repository": "https://github.com/arunan7-boop/agent-voice",
   "license": "MIT",
+  "network": {
+    "hosts": ["pypi.org", "files.pythonhosted.org", "github.com", "release-assets.githubusercontent.com", "huggingface.co", "*.hf.co"]
+  },
   "keywords": ["voice", "text-to-speech", "kokoro", "accessibility", "hooks"]
 }

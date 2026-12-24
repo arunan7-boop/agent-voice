@@ -20,11 +20,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+from speaker_status import STATUS
 from voice import Voice
 
 MODEL = "mlx-community/Kokoro-82M-bf16"
-STATE = Path.home() / "Library" / "Caches" / "agent-voice"
-PID_FILE = STATE / "speaking.pid"
+PID_FILE = STATUS.folder / "speaking.pid"
 
 
 def stop_previous() -> None:
@@ -40,19 +40,26 @@ def stop_previous() -> None:
 
 
 def main(voice: Voice, speed: float, text: str) -> None:
-    STATE.mkdir(parents=True, exist_ok=True)
+    STATUS.folder.mkdir(parents=True, exist_ok=True)
     stop_previous()
     PID_FILE.write_text(str(os.getpgrp()))
+    environment = dict(os.environ)
+    if STATUS.has_spoken:
+        environment["HF_HUB_OFFLINE"] = "1"  # the model is here, so don't contact Hugging Face again
     with tempfile.TemporaryDirectory() as folder:
-        subprocess.run(
+        generated = subprocess.run(
             [sys.executable, "-m", "mlx_audio.tts.generate", "--model", MODEL, "--text", text,
              "--voice", voice.name, "--speed", str(speed), "--lang_code", voice.language_code,
              "--output_path", folder, "--file_prefix", "reply", "--join_audio"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace",
+            env=environment, check=False,
         )
         audio = Path(folder) / "reply.wav"
-        if audio.exists():
-            subprocess.run(["afplay", str(audio)], check=False)
+        if not audio.exists():
+            sys.exit(generated.stderr.strip() or "Kokoro made no audio.")
+        STATUS.mark_spoken()
+        if subprocess.run(["afplay", str(audio)], check=False).returncode:
+            sys.exit("macOS could not play the audio.")
 
 
 if __name__ == "__main__":

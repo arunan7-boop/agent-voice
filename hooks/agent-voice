@@ -3,5 +3,13 @@
 # Runs the hook with uv wherever uv is installed: GUI apps start hooks with a short PATH.
 PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin"
 export PATH
+if ! command -v uv >/dev/null 2>&1; then
+  case "$1" in
+    antigravity) echo '{"decision": "stop"}' ;;
+    cursor) ;;
+    *) [ -e "$HOME/.config/agent-voice/off" ] || echo '{"systemMessage": "agent-voice cannot speak yet: it needs uv. Install it with: brew install uv (or see https://docs.astral.sh/uv/)"}' ;;
+  esac
+  exit 0
+fi
 here="$(cd "$(dirname "$0")/.." && pwd)"
 exec uv run --quiet --script "$here/hook.py" "$@"

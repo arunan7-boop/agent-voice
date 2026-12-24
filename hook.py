@@ -21,6 +21,7 @@ from pathlib import Path
 
 from agent_app import AgentApp
 from debug_log import DebugLog
+from speaker_status import STATUS
 from speech import speech_text
 from voice_settings import VoiceSettings
 
@@ -32,9 +33,11 @@ LOG = DebugLog(switch=SETTINGS / "debug",
 
 def main() -> None:
     app = AgentApp.named(sys.argv[1] if len(sys.argv) > 1 else "claude")
-    if app.hook_answer:
-        print(app.hook_answer)
-    if (SETTINGS / "off").exists():
+    muted = (SETTINGS / "off").exists()
+    answer = app.answer_with("" if muted else STATUS.notice)
+    if answer:
+        print(answer)
+    if muted:
         return
     try:
         hook_input = json.load(sys.stdin)
@@ -48,7 +51,8 @@ def main() -> None:
         return
     style = VoiceSettings(SETTINGS / "voices.json", LOG).style_for(app)
     subprocess.Popen(
-        [shutil.which("uv") or "uv", "run", "--quiet", "--script", str(HERE / "speak.py"),
+        [sys.executable, str(HERE / "watch_speaker.py"),
+         shutil.which("uv") or "uv", "run", "--quiet", "--script", str(HERE / "speak.py"),
          style.voice.name, str(style.speed), text],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,

@@ -2,7 +2,7 @@
 
 # agent-voice
 
-Hear your coding agent's replies. When the agent finishes a reply, agent-voice reads its text aloud (prose, lists, tables and headings, not code) with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a small voice model that runs on your own Mac. Nothing is sent to a server.
+Hear your coding agent's replies. When the agent finishes a reply, agent-voice reads its text aloud (prose, lists, tables and headings, not code) with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a small voice model that runs on your own Mac. Your replies are never sent anywhere. The first run downloads the voice model and its software; after that, speaking works offline (see [What it downloads](#what-it-downloads)).
 
 Made side by side by [Arun Manamohan (arunan7-boop)](https://github.com/arunan7-boop) and Claude: one wanted to hear the replies, the other wanted to be heard. MIT licence.
 
@@ -38,9 +38,9 @@ cd ~/agent-voice
 uv run --script speak.py af_heart 1.1 "Hello. agent-voice is working."
 ```
 
-The first run installs mlx-audio into uv's cache and downloads the model to the Hugging Face cache (about 330 MB), so it can take a few minutes. After that, each reply starts speaking in a few seconds. You should hear the sentence. If you hear nothing, check the Mac's volume and output device, then run it again.
+The first run downloads about 900 MB (see [What it downloads](#what-it-downloads)), so it can take a few minutes. After that, each reply starts speaking in a few seconds. You should hear the sentence. If you hear nothing, check the Mac's volume and output device, then run it again.
 
-This step matters: the hook runs silently in the background, so a failed first install would otherwise go unnoticed.
+This step gets the download out of the way and shows any error in full. If you skip it, the download starts with your first reply. Claude Code and Codex then show a short message while agent-voice is setting up, if `uv` is missing, or if the last reply couldn't be spoken. Cursor and Antigravity can't show one, so for those apps don't skip it.
 
 ### 3. Connect the app (do only the ones the person uses)
 
@@ -109,6 +109,18 @@ echo '{"last_assistant_message": "The hook works."}' | AGENT_VOICE/hooks/agent-v
 echo '{"text": "The hook works."}' | AGENT_VOICE/hooks/agent-voice cursor
 ```
 
+## What it downloads
+
+Everything here is downloaded once, on the first run, and kept in uv's and Hugging Face's own caches in your home folder (about 1.6 GB on disk):
+
+| What | From | Download size |
+| --- | --- | --- |
+| Python packages (mlx-audio, PyTorch, spaCy and others, all pinned in `speak.py.lock`) | `pypi.org`, `files.pythonhosted.org` | about 550 MB |
+| The spaCy English model, and Python itself if uv needs it | `github.com`, `release-assets.githubusercontent.com` | small |
+| The Kokoro-82M voice model | `huggingface.co`, `*.hf.co` | about 330 MB |
+
+After the first spoken reply, agent-voice tells the model library to stay offline, so normal replies contact nobody. If a reply can't be spoken, the next one may go online again to repair the download. There is no tracking, and no account or key is needed.
+
 ## Everyday use
 
 - **Mute:** `mkdir -p ~/.config/agent-voice && touch ~/.config/agent-voice/off`. **Unmute:** `rm ~/.config/agent-voice/off`.
@@ -166,12 +178,14 @@ If the file has a mistake in it (a mistyped voice, a speed outside 0.5 to 2.0, b
 ## How it works
 
 - `hooks/agent-voice <app>`: the launcher every app calls. It finds `uv`, because GUI apps start hooks with a short PATH, and runs `hook.py`.
-- `hook.py`: reads the app's hook input from stdin, answers the app at once, and starts `speak.py` in a detached process, so the agent never waits on the voice.
+- `hook.py`: reads the app's hook input from stdin, answers the app at once, and starts the speaker in a detached process, so the agent never waits on the voice.
 - `agent_app.py`: each app's default voice and speed, where its reply is in the hook input, and what the hook answers (Antigravity needs `{"decision": "stop"}`).
 - `reply.py`: finds the last reply in the hook input or in a transcript.
 - `speech.py`: turns a Markdown reply into the sentences to speak.
 - `voice.py`: a Kokoro voice, the language it speaks and the speed it speaks at.
 - `voice_settings.py`: the voices you chose in `voices.json`.
+- `watch_speaker.py`: runs `speak.py` in the background and records why it failed, if it does.
+- `speaker_status.py`: whether agent-voice has spoken on this Mac yet, and the message to show when it hasn't or couldn't.
 - `speak.py`: Kokoro through mlx-audio to a temporary WAV, played with `afplay`. Its Python packages are declared inline and locked in `speak.py.lock` (Python 3.12, torch 2.15, and the spaCy English model, which would otherwise be downloaded at run time and fail), so `uv run --script` installs exactly the set that works.
 - `debug_log.py`: the opt-in log.
 - `.claude-plugin/` and `hooks/hooks.json`: the Claude plugin (no top-level `bin/`, which claude.ai-hosted plugins may not ship) and the marketplace it is listed in.
