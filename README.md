@@ -1,3 +1,5 @@
+<img src=".claude-plugin/icon.png" alt="agent-voice icon: a speech bubble with a sound wave" width="96">
+
 # agent-voice
 
 Hear your coding agent's replies. When the agent finishes a reply, agent-voice reads its text aloud (prose, lists, tables and headings, not code) with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), a small voice model that runs on your own Mac. Nothing is sent to a server.
