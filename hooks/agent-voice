@@ -1,0 +1,7 @@
+#!/bin/sh
+# agent-voice launcher (https://github.com/arunan7-boop/agent-voice).
+# Runs the hook with uv wherever uv is installed: GUI apps start hooks with a short PATH.
+PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.cargo/bin"
+export PATH
+here="$(cd "$(dirname "$0")/.." && pwd)"
+exec uv run --quiet --script "$here/hook.py" "$@"

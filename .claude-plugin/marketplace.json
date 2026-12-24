@@ -1,0 +1,15 @@
+{
+  "name": "agent-voice",
+  "description": "agent-voice: hear your coding agent's replies, spoken on your Mac by Kokoro-82M.",
+  "owner": {
+    "name": "Arun Manamohan (arunan7-boop)",
+    "url": "https://github.com/arunan7-boop"
+  },
+  "plugins": [
+    {
+      "name": "agent-voice",
+      "source": "./",
+      "description": "Speaks each reply aloud with Kokoro-82M, on Apple Silicon Macs."
+    }
+  ]
+}
