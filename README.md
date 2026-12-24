@@ -111,7 +111,7 @@ echo '{"text": "The hook works."}' | AGENT_VOICE/hooks/agent-voice cursor
 
 ## What it downloads
 
-Everything here is downloaded once, on the first run, and kept in uv's and Hugging Face's own caches in your home folder (about 1.6 GB on disk):
+Everything here is downloaded once, on the first run, and kept in uv's and Hugging Face's own caches in your home folder (allow about 3 GB of disk space):
 
 | What | From | Download size |
 | --- | --- | --- |
