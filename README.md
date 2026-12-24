@@ -25,7 +25,7 @@ Do the steps in order and check each one before moving on. Replace `AGENT_VOICE`
 
 ```sh
 uname -sm            # must print: Darwin arm64
-uv --version         # if missing: brew install uv   (or: curl -LsSf https://astral.sh/uv/install.sh | sh)
+uv --version         # if missing: brew install uv   (or see https://docs.astral.sh/uv/getting-started/installation/)
 ```
 
 Stop here if the first line is not `Darwin arm64`.
